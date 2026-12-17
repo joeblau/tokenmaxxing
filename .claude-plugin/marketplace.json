@@ -1,0 +1,34 @@
+{
+  "name": "tokenmaxxing",
+  "owner": {
+    "name": "Joe Blau",
+    "url": "https://github.com/joeblau"
+  },
+  "description": "Agent skills that trade tokens for quality: fan out, verify, and go deeper than a single pass.",
+  "plugins": [
+    {
+      "name": "tm",
+      "displayName": "tm: Tokenmaxxing",
+      "source": "./tm",
+      "description": "Opt-in skills that spend more compute for better results.",
+      "version": "0.4.0",
+      "author": {
+        "name": "Joe Blau"
+      },
+      "homepage": "https://github.com/joeblau/tokenmaxxing",
+      "repository": "https://github.com/joeblau/tokenmaxxing",
+      "category": "productivity",
+      "keywords": [
+        "tokenmaxxing",
+        "invariants",
+        "architecture",
+        "root-cause",
+        "performance",
+        "profiling",
+        "best-of-n",
+        "parallel-agents",
+        "verification"
+      ]
+    }
+  ]
+}
