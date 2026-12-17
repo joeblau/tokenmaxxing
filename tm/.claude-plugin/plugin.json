@@ -1,0 +1,23 @@
+{
+  "name": "tm",
+  "displayName": "tm: Tokenmaxxing",
+  "description": "Opt-in skills that spend more compute for better results.",
+  "version": "0.4.0",
+  "author": {
+    "name": "Joe Blau",
+    "url": "https://github.com/joeblau"
+  },
+  "homepage": "https://github.com/joeblau/tokenmaxxing",
+  "repository": "https://github.com/joeblau/tokenmaxxing",
+  "keywords": [
+    "tokenmaxxing",
+    "invariants",
+    "architecture",
+    "root-cause",
+    "performance",
+    "profiling",
+    "best-of-n",
+    "parallel-agents",
+    "verification"
+  ]
+}
