@@ -1,80 +1,121 @@
 # tokenmaxxing
 
-Agent skills that trade tokens for quality. Each one deliberately spends more compute
-than a single pass would, through parallel attempts, independent verification and
-deeper iteration, and says what you get in return. The same source tree works in
-Claude Code, Codex, and Kimi Code.
+**Agent skills that trade tokens for quality.** Available for Claude Code, Codex, and Kimi Code.
 
-Every skill is **opt-in**: none of them fires on its own, because each multiplies token
-spend. You invoke them by name.
+Skills run only when you ask. They spend extra tokens to compare solutions,
+verify findings, or benchmark changes.
 
 ## Skills
 
-| Skill | What it spends tokens on | Claude local | Claude plugin | Codex | Kimi Code |
-|---|---|---|---|---|---|
-| [invariant](tm/skills/invariant/SKILL.md) | Every file read in full, every writer and reader of important state traced, each candidate disproved or confirmed by a separate verifier, and gap rounds until few new findings appear; finds the invariants the app relies on but doesn't enforce | `/invariant` | `/tm:invariant` | `$invariant` | `/skill:invariant` |
-| [hindsight](tm/skills/hindsight/SKILL.md) | Every commit in the window read and each fix traced back to the design choice that allowed it; competing from-scratch redesigns, with every bug replayed against each one; finds the architecture or feature changes that would have made last week's bugs impossible | `/hindsight` | `/tm:hindsight` | `$hindsight` | `/skill:hindsight` |
-| [cracked](tm/skills/cracked/SKILL.md) | Benchmarks the real workload and profiles where the time goes, sends hunters after every kind of 10x win, prototypes candidates in parallel worktrees, measures each one and checks it gives the same answers, then re-profiles until it reaches 10x or hits a wall | `/cracked` | `/tm:cracked` | `$cracked` | `/skill:cracked` |
-| [best-of-n](tm/skills/best-of-n/SKILL.md) | N isolated attempts at one task, verified and judged against criteria set in advance; the winner ships with the best parts of the rest | `/best-of-n` | `/tm:best-of-n` | `$best-of-n` | `/skill:best-of-n` |
+| Skill | How it works | What you get |
+| --- | --- | --- |
+| [best-of-n](tm/skills/best-of-n/SKILL.md) | Scores independent attempts against the same criteria. | The best solution and a scorecard showing why it won. |
+| [invariant](tm/skills/invariant/SKILL.md) | Traces reads and writes to find assumptions the code never checks. | Ranked findings with failure scenarios and suggested fixes. |
+| [hindsight](tm/skills/hindsight/SKILL.md) | Replays recent bugs against alternative designs. | Design changes ranked by bugs prevented, with costs and first steps. |
+| [cracked](tm/skills/cracked/SKILL.md) | Profiles a real workload and benchmarks prototypes to look for a 10× speedup. | Measured gains, correctness checks, and remaining bottlenecks. |
 
 ## Install
 
-### One command (macOS, Linux, or WSL)
+### Local skills
+
+Requires Git and Bash on macOS, Linux, or WSL.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/joeblau/tokenmaxxing/main/install.sh | bash
 ```
 
-This clones a managed checkout to `~/.local/share/tokenmaxxing/repo` (or
-`$XDG_DATA_HOME/tokenmaxxing/repo`) and links every skill into `~/.claude/skills`
-(Claude Code) and `~/.agents/skills` (Codex and Kimi Code). It needs only Git and Bash.
-Re-run it to update. It fast-forwards only a clean `main` checkout from the expected
-origin. Local edits, local commits, and skills installed from other sources are left alone and
-reported. Keep the checkout, because the links point into it.
+This links all skills into `~/.claude/skills` for Claude Code and `~/.agents/skills`
+for Codex and Kimi Code. Restart your agent if the skills don't appear.
 
-Choose an agent or a subset of skills:
+<details>
+<summary>Choose an agent or install selected skills</summary>
+
+Use `--agent` to choose a destination and append skill names to install a subset.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/joeblau/tokenmaxxing/main/install.sh | bash -s -- --agent codex best-of-n
 ```
 
-`TOKENMAXXING_INSTALL_DIR` overrides the checkout location, and `TOKENMAXXING_REPO_URL`
-overrides the source repository. Set them on the `bash` process when piping. Remove
-the links with `bash ~/.local/share/tokenmaxxing/repo/scripts/skills.sh uninstall --agent all`.
+- `claude` uses `~/.claude/skills`.
+- `codex` and `shared` use `~/.agents/skills`.
+- `all` (default) uses both directories.
+- `kimi` uses `$KIMI_CODE_HOME/skills` or defaults to `~/.kimi-code/skills`.
+
+</details>
+
+<details>
+<summary>Update, customize, or uninstall</summary>
+
+To **update**, rerun the install command. The installer only fast-forwards a clean
+`main` branch with the expected origin. It preserves local edits and unpublished commits.
+
+**Keep the checkout in place.** The skill links point into `~/.local/share/tokenmaxxing/repo`
+or `$XDG_DATA_HOME/tokenmaxxing/repo`. To override the location or source, set
+`TOKENMAXXING_INSTALL_DIR` or `TOKENMAXXING_REPO_URL` on the `bash` side of the pipe.
+
+To **uninstall**, remove the links with the command below. Adjust the path and
+`--agent` to match your installation.
+
+```bash
+bash "${XDG_DATA_HOME:-$HOME/.local/share}/tokenmaxxing/repo/scripts/skills.sh" uninstall --agent all
+```
+
+</details>
+
+<details>
+<summary>Install from a Git clone</summary>
+
+```bash
+git clone https://github.com/joeblau/tokenmaxxing.git
+cd tokenmaxxing
+```
+
+| Command | Destination |
+| --- | --- |
+| `make install` | Claude Code |
+| `make install AGENT=shared` | Codex and Kimi Code |
+| `make install-all` | All three agents |
+| `make install SKILLS=best-of-n` | Only `best-of-n` for Claude Code |
+
+The installer checks for conflicts before creating any symlinks. Use the same
+`AGENT` and `SKILLS` values with `make list`, `make check`, or `make uninstall`.
+For `make install-all`, use `AGENT=all`. Uninstall removes only links to this clone.
+
+</details>
 
 ### Claude Code plugin
 
-```
+If you prefer the `tm` plugin, skip the local Claude Code install to avoid duplicate skills.
+
+```text
 /plugin marketplace add joeblau/tokenmaxxing
 /plugin install tm@tokenmaxxing
 ```
 
-This installs the skills under `/tm:<skill>`. Use either the plugin or the local
-links, not both, or every skill appears twice.
+## Usage
 
-### From a clone
+Use your agent's prefix with any skill name.
 
-```bash
-git clone https://github.com/joeblau/tokenmaxxing.git && cd tokenmaxxing
-make install                    # ~/.claude/skills (default AGENT=claude)
-make install AGENT=shared       # ~/.agents/skills: Codex and Kimi Code
-make install-all                # both
-make install SKILLS=best-of-n   # a subset; also works with uninstall/check/list
-```
+| Agent | Example |
+| --- | --- |
+| Claude Code (local) | `/invariant src/billing` |
+| Claude Code (plugin) | `/tm:hindsight 30d src/billing` |
+| Codex | `$best-of-n 3 Fix duplicate invoices on retry` |
+| Kimi Code | `/skill:cracked npm run benchmark:billing` |
 
-Installs are symlinks to the clone. They never overwrite an existing path, and they stop
-before linking anything if one conflicts. `make uninstall` removes only links that point
-into this checkout. Restart the agent if new skills don't appear.
+`invariant` and `hindsight` are read-only. `cracked` keeps its optimizations on a
+separate branch. For code changes, `best-of-n` applies the winning result to your
+working tree and leaves it uncommitted.
 
 ## Add a skill
 
+New skills require explicit invocation by default. Append `AUTO=1` to allow automatic invocation.
+
 ```bash
-make new NAME=deep-review       # manual-only scaffold; AUTO=1 for model-invocable
-$EDITOR tm/skills/deep-review/SKILL.md
-make test                       # validate + tests (needs jq and git)
-make install SKILLS=deep-review # try it locally as /deep-review
+make new NAME=deep-review
 ```
 
-`make validate` fails until every `TODO` in the description is replaced. Then add the
-skill to the table above and bump `version` in both manifests. Conventions for writing
-skills are in [AGENTS.md](AGENTS.md).
+1. Replace the placeholders in `tm/skills/deep-review/` using the [authoring guidelines](AGENTS.md).
+2. Add a row to the [skills table](#skills). Bump the version in the [marketplace](.claude-plugin/marketplace.json) and [plugin](tm/.claude-plugin/plugin.json) manifests together.
+3. Run `make test` (requires Git and `jq`).
+4. Run `make install SKILLS=deep-review` and try `/deep-review` in Claude Code.
